@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acciones masivas Moodle</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231c2140'/%3E%3Cpath d='M8 11h16M8 16h16M8 21h10' stroke='%2334c4b0' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <aside class="lateral">
+    <div class="marca">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" class="marca-fondo"/><path d="M8 11h16M8 16h16M8 21h10" class="marca-lineas"/></svg>
+      <div><strong>Acciones masivas</strong><span id="nombre-sitio">Moodle</span></div>
+    </div>
+    <nav class="menu" aria-label="Secciones">
+      <button class="menu-item activa" data-tab="cursos">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h10"/></svg>Cursos y macros</button>
+      <button class="menu-item" data-tab="acciones">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 5 14h6l-1 7 8-11h-6l1-7Z"/></svg>Acciones</button>
+      <button class="menu-item" data-tab="historial">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Historial</button>
+    </nav>
+    <div class="navegador-card" id="nav-card">
+      <div class="nav-linea"><span class="punto"></span><strong id="nav-titulo">Sesión web sin conectar</strong></div>
+      <small id="nav-texto">Necesaria para las acciones marcadas «Requiere conectar el navegador».</small>
+      <button class="btn mini" id="btn-nav">Conectar</button>
+    </div>
+    <div class="conexion" id="estado-conexion">
+      <span class="punto"></span><div><strong>Conectando…</strong><small></small></div>
+    </div>
+  </aside>
+
+  <main>
+    <!-- ============ CURSOS ============ -->
+    <section id="tab-cursos" class="vista">
+      <header class="vista-cab">
+        <div><h1>Cursos y macros</h1><p>Filtra los cursos del campus y guarda los filtros que usas seguido como macros.</p></div>
+        <button type="button" class="btn sec" id="btn-refrescar">Recargar desde Moodle</button>
+      </header>
+
+      <div class="macros-barra">
+        <span class="macros-titulo">Macros</span>
+        <div id="lista-macros" class="macros"></div>
+      </div>
+
+      <div class="cursos-grid">
+        <form id="form-filtro" class="filtro">
+          <h2>Filtro</h2>
+          <label>Categorías
+            <input type="search" id="f-cat-buscar" placeholder="Buscar categoría">
+            <select id="f-categorias" multiple size="9"></select>
+          </label>
+          <label class="check"><input type="checkbox" id="f-subcat" checked> Incluir subcategorías</label>
+          <label>Nombre contiene <input id="f-texto" placeholder="Ej.: Contabilidad"></label>
+          <label>Expresión regular <input id="f-regex" placeholder="Nombre o nombre corto"></label>
+          <fieldset><legend>Fecha de inicio, desde y hasta</legend>
+            <div class="par"><input type="date" id="f-ini-d" aria-label="Inicio desde" title="Desde"><input type="date" id="f-ini-h" aria-label="Inicio hasta" title="Hasta"></div></fieldset>
+          <fieldset><legend>Fecha de fin, desde y hasta</legend>
+            <div class="par"><input type="date" id="f-fin-d" aria-label="Fin desde"><input type="date" id="f-fin-h" aria-label="Fin hasta"></div></fieldset>
+          <label>Formato <select id="f-formatos" multiple size="4">
+            <option value="topics">Temas</option><option value="weeks">Semanal</option><option value="tiles">Mosaicos</option>
+            <option value="onetopic">Pestañas</option><option value="grid">Rejilla</option><option value="buttons">Botones</option>
+            <option value="remuiformat">Edwiser</option><option value="social">Social</option><option value="singleactivity">Actividad única</option>
+          </select></label>
+          <label>Visibilidad <select id="f-visible"><option value="">Todos</option><option value="true">Visibles</option><option value="false">Ocultos</option></select></label>
+          <label>Solo estos IDs <input id="f-incluir" placeholder="Ej.: 120, 121"></label>
+          <div class="botones">
+            <button type="submit" class="btn">Buscar cursos</button>
+            <button type="button" class="btn sec" id="btn-guardar-macro">Guardar como macro</button>
+            <button type="button" class="btn texto" id="btn-limpiar">Limpiar</button>
+          </div>
+        </form>
+
+        <div class="resultados">
+          <div class="resultados-cab">
+            <h2>Resultados</h2><span id="contador" class="contador">Usa el filtro para buscar cursos</span>
+          </div>
+          <div class="tabla-wrap">
+            <table id="tabla-cursos">
+              <thead><tr><th class="col-chk"><input type="checkbox" id="chk-todos" checked aria-label="Marcar todos"></th><th>ID</th><th>Curso</th><th>Formato</th><th>Inicio</th><th>Fin</th><th>Estado</th></tr></thead>
+              <tbody><tr class="vacio"><td colspan="7">Elige categorías o escribe un nombre y pulsa «Buscar cursos».</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ACCIONES ============ -->
+    <section id="tab-acciones" class="vista" hidden>
+      <header class="vista-cab">
+        <div><h1>Acciones</h1><p>Nada se modifica hasta que confirmas en la vista previa. Todo queda en el historial y se puede revertir.</p></div>
+      </header>
+      <div class="acciones-layout">
+        <div id="lista-acciones" class="lista-acciones"></div>
+
+        <div class="procedimiento" id="procedimiento">
+          <div class="sin-accion" id="sin-accion">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 5 14h6l-1 7 8-11h-6l1-7Z"/></svg>
+            <p>Elige una acción de la lista para empezar.</p>
+          </div>
+
+          <div id="pasos" hidden>
+            <h2 id="titulo-accion"></h2>
+            <p id="desc-accion" class="desc-accion"></p>
+
+            <ol class="pasos">
+              <li class="paso">
+                <h3>¿A qué cursos?</h3>
+                <div class="alcances" role="radiogroup" aria-label="Alcance">
+                  <label><input type="radio" name="sel" value="curso"><span>Un curso</span></label>
+                  <label><input type="radio" name="sel" value="categoria" checked><span>Una categoría completa</span></label>
+                  <label><input type="radio" name="sel" value="filtro"><span>Resultado del filtro</span></label>
+                  <label><input type="radio" name="sel" value="tildados"><span>Cursos marcados</span></label>
+                  <label><input type="radio" name="sel" value="macro"><span>Macro</span></label>
+                  <label><input type="radio" name="sel" value="lista"><span>Lista de nombres cortos</span></label>
+                </div>
+                <div class="alcance-det" data-sel="curso">
+                  <label>Curso <input id="sel-curso" list="lista-cursos" placeholder="Escribe el nombre o el ID del curso"></label>
+                  <datalist id="lista-cursos"></datalist>
+                </div>
+                <div class="alcance-det" data-sel="categoria">
+                  <label>Categoría <select id="sel-categoria"></select></label>
+                  <label class="check"><input type="checkbox" id="sel-subcat" checked> Incluir subcategorías</label>
+                </div>
+                <div class="alcance-det" data-sel="filtro"><p class="nota" id="nota-filtro"></p></div>
+                <div class="alcance-det" data-sel="tildados"><p class="nota" id="nota-tildados"></p></div>
+                <div class="alcance-det" data-sel="lista"><label>Nombres cortos, uno por línea (o separados por coma)
+                  <textarea id="sel-lista" rows="6" placeholder="ESP175RAP&#10;ESP178RAP&#10;GEN32RAP"></textarea></label></div>
+                <div class="alcance-det" data-sel="macro"><label>Macro <select id="sel-macro"></select></label></div>
+              </li>
+              <li class="paso">
+                <h3>Ajustes</h3>
+                <div id="params-accion"></div>
+              </li>
+              <li class="paso">
+                <h3>Revisar y ejecutar</h3>
+                <p class="nota">La vista previa lee el estado actual de cada curso sin cambiar nada.</p>
+                <button class="btn" id="btn-preview">Generar vista previa</button>
+              </li>
+            </ol>
+          </div>
+
+          <div class="preview" id="panel-preview" hidden>
+            <div class="preview-cab">
+              <h2>Vista previa</h2>
+              <div class="resumen" id="resumen-preview"></div>
+            </div>
+            <div class="tabla-wrap">
+              <table id="tabla-preview"><thead><tr><th>Curso</th><th>Resultado</th><th>Ahora</th><th>Después</th><th></th></tr></thead><tbody></tbody></table>
+            </div>
+            <div class="preview-pie">
+              <p class="nota" id="nota-ejecutar"></p>
+              <button id="btn-ejecutar" class="btn peligro">Ejecutar cambios</button>
+              <button id="btn-csv" class="btn sec" hidden>Descargar CSV</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ HISTORIAL ============ -->
+    <section id="tab-historial" class="vista" hidden>
+      <header class="vista-cab">
+        <div><h1>Historial</h1><p>Cada ejecución guarda cómo estaba cada curso antes del cambio, para poder revertirlo.</p></div>
+      </header>
+      <div class="tabla-wrap tarjeta">
+        <table id="tabla-jobs"><thead><tr><th>#</th><th>Acción</th><th>Estado</th><th>Progreso</th><th>Correctos</th><th>Errores</th><th>Omitidos</th><th>Fecha</th><th></th></tr></thead><tbody></tbody></table>
+      </div>
+      <div class="tarjeta" id="panel-log" hidden>
+        <h2 id="titulo-log"></h2>
+        <div class="tabla-wrap"><table id="tabla-log"><thead><tr><th>Curso</th><th>Resultado</th><th>Detalle</th></tr></thead><tbody></tbody></table></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="avisos" class="avisos" aria-live="polite"></div>
+
+<dialog id="modal">
+  <form method="dialog" id="modal-form">
+    <h3 id="modal-titulo"></h3>
+    <p id="modal-texto"></p>
+    <input id="modal-input" autocomplete="off">
+    <div class="botones fin">
+      <button type="button" class="btn sec" id="modal-cancelar">Cancelar</button>
+      <button class="btn" id="modal-ok" value="ok">Aceptar</button>
+    </div>
+  </form>
+</dialog>
+<script src="app.js"></script>
+</body>
+</html>

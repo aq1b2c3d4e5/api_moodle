@@ -1,0 +1,8 @@
+fastapi
+uvicorn[standard]
+httpx
+pydantic>=2
+pydantic-settings
+tzdata
+playwright
+pypdf==5.1.0
